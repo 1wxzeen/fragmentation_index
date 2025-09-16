@@ -1,2 +1,1 @@
-ASTP_VM=0.129492
-ASTP_Axis1=0.036998
+ASTP (arctools, Axis1, full local days only): NA

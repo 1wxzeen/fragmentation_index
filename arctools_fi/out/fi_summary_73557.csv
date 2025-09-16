@@ -1,2 +1,2 @@
-id,tz_local,valid_days,minutes_used,nonwear_minutes,nonwear_tolerance,active_cut_vm,active_cut_axis1,astp_vm,satp_vm,A_vm,T_vm,mean_active_bout_vm,mean_sedentary_bout_vm,astp_axis1,satp_axis1,A_axis1,T_axis1,mean_active_bout_axis1,mean_sedentary_bout_axis1,astp_arctools_vm
-73557,America/Chicago,3,2168,60,2,1500,10,0.129491525423729,0.275613275613276,1475,191,7.68229166666667,3.6282722513089,0.0369978858350951,0.253623188405797,1892,70,26.6478873239437,3.94285714285714,
+n_days,n_valid_days,wear_time_on_valid_days,tac,tlac,ltac,astp,satp,time_spent_active,time_spent_nonactive,no_of_active_bouts,no_of_nonactive_bouts,mean_active_bout,mean_nonactive_bout,id,engine,counts_col,start_utc,end_utc
+9,0,,,,,,,,,,,,,73557,arctools,Axis1,2000-01-04 16:30:00,2000-01-12 16:37:00
