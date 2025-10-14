@@ -198,3 +198,147 @@ A 48-hour strip of Active (VM) over time in local time
 - **Minute grid**: the minute by minute grid. If two files cover the same minute, the duplicate-minut counts are summed and kept in one row. If a minute is missing, a blank row is populated with NA so the gaps are visible
 - **Valid day**: a calendar day (by local time) with at least 10 hours of wear
 - **Non-wear**: a block of time in which the watch sensor likely wasn't worn. These are flagged as long runs of zero counts for 60 or 90 minutes, allowing for small blips like ≤2 minutes of activity without breaking the non-wear run. Non-wear minutes/blocks are excluded from the metrics
+
+# 10/14 Update
+
+## Intro
+
+No more "homebrewing" any FI metrics--that work now is all handled by acrtools
+
+- 01 — minutes from hours: convert hourly .sensor.csv exports to minute counts (Axis1/VM)
+- 02 — arctools FI: stitch minutes → build a strict 1-min grid → call arctools::activity_stats() → write FI summary + QC files
+- 03 - DEPRECATED
+
+## Setup
+
+R packages
+
+# core deps
+Rscript -e 'install.packages(c("data.table","lubridate","optparse"), repos="https://cloud.r-project.org")'
+
+# arctools (CRAN); if CRAN fails on your machine, use the GitHub fallback
+Rscript -e 'if (!requireNamespace("arctools", quietly=TRUE)) install.packages("arctools", repos="https://cloud.r-project.org")'
+
+# optional: only needed if you feed raw X/Y/Z instead of counts
+Rscript -e 'if (!requireNamespace("agcounts", quietly=TRUE)) install.packages("agcounts", repos="https://cloud.r-project.org")'
+
+## Repo layout
+
+```
+arctools_fi/
+├─ scripts/
+│  ├─ 01_minutes_from_hours.r
+│  ├─ 02_arctools_FI.r
+│  └─ 03_qc_and_frag.r   # plotting helper; deprecated for FI math
+├─ raw/                  # you put hourly files here
+│  ├─ 73557_raw/         # one folder per participant
+│  └─ 71918_raw/
+├─ derived/              # script 01 writes per-hour minute files here
+│  ├─ 73557/
+│  └─ 71918/
+└─ out/                  # script 02 writes outputs here
+```
+
+## Getting the NHANES data (I used NNYFS 2013–2014 for testing)
+
+Data portal: Examination -> Physical Activity Monitor for the 2013–2014 cycle
+https://wwwn.cdc.gov/Nchs/Nhanes/Search/DataPage.aspx?Component=Examination&CycleBeginYear=2013
+
+Raw 80 Hz manual (how the raw files are structured and should be interpreted):
+https://epi.grants.cancer.gov/physical/NHANES-RAW80Hz-manual.pdf
+
+Place each participant’s hourly .sensor.csv files under raw/<ID>_raw/. The converter in script 01 expects either:
+- Counts already present (Axis1 and optionally VM) — it will sum to 1-minute
+or
+- Raw X/Y/Z — if the agcounts package is available, it will compute counts at the requested epoch (default 60 s)
+
+## How to run
+01 - Build minute files; writes to derived/
+```
+Example: participant 73557
+Rscript scripts/01_minutes_from_hours.r \
+  --inputdir  "raw/73557_raw" \
+  --deriveddir "derived/73557" \
+  --file_glob "*.sensor.csv" \
+  --tz_local "America/Chicago" \
+  --epoch 60
+or 
+Example: participant 71918
+Rscript scripts/01_minutes_from_hours.r \
+  --inputdir  "raw/71918_raw" \
+  --deriveddir "derived/71918" \
+  --file_glob "*.sensor.csv" \
+  --tz_local "America/Chicago" \
+  --epoch 60
+
+```
+
+02 - Stitch + arctools FI per participant (unique participant ID)
+```
+Example: participant 73557
+Rscript scripts/02_arctools_FI.r \
+  --deriveddir "derived/73557" \
+  --outdir "out" \
+  --id "73557" \
+  --fi_counts Axis1 \
+  --tz_local "America/Chicago"
+or
+Example: participant 71918
+Rscript scripts/02_arctools_FI.r \
+  --deriveddir "derived/71918" \
+  --outdir "out" \
+  --id "71918" \
+  --fi_counts Axis1 \
+  --tz_local "America/Chicago"
+```
+
+**potentially usefil CLI arguments:**
+
+--file_glob "min_*.sensor.csv": pattern for the minute files in derived/<id>/ (we accept a shell-style glob and convert it to regex internally).
+
+--midnight_fill TRUE: if a day is otherwise complete but 00:00–00:59 are NA, set those NAs to 0 just so arctools can evaluate the day.
+
+--hour_fill TRUE: if a day is otherwise complete but has exactly one contiguous 60-min NA block anywhere, set that block to 0 (again, only for structural gaps). We log when this happens.
+
+--impute_missing TRUE: passes impute_missing=TRUE into arctools::activity_stats() if you want arctools to handle internal gaps itself.
+
+## What the pipeline writes
+
+For each participant (ID = 73557 shown here):
+
+- out/counts_73557.csv — strict 1-min local/UTC grid + counts; includes flags midnight_imputed and hour_imputed.
+- out/per_day_wear_73557.csv — simple daily coverage: number of non-NA minutes and which days were imputed.
+- out/qc_daylevel_73557.csv — per-day QC (NA/zero totals and longest runs; helpful to spot structural holes).
+- out/qc_na_by_hod_73557.csv — NA counts by “minute-of-day” (0–1439); reveals repeatable daily gaps.
+- out/fi_summary_73557.csv — raw arctools output that includes valid-day decisions and fragmentation metrics (if any).
+- out/frag_index_73557.txt — a tiny text line with a quick ASTP-like value when available (for eyeballing).
+
+## How to run on other data
+Put each participant’s hourly .sensor.csv files under raw/<ID>_raw/.
+Check columns:
+- If Axis1 (and optionally VM) already exist, script 01 will sum to minutes.
+- If only X/Y/Z exist, install agcounts and script 01 will compute counts for you.
+- Set the local timezone that matches the study site with --tz_local in both scripts.
+- If your minute files don’t follow min_*.sensor.csv, pass a different --file_glob in script **02`.
+- If the data were collected at a different epoch, adjust --epoch in script 01 (we feed 60 s into arctools).
+
+## What’s issues are going on right now (and why I’m not 100% confident yet)
+- *Big assumption: NHANES data should be complete, meaning that--according to arctools, there will be no non-valid wear days for all participants*
+- For ID 73557, the stitched minutes show seven full days with 1440 minutes/day, but arctools::activity_stats() still returns 0 valid days in our end-to-end run.
+- The QC files show a structural 60-minute hole at 18:00–18:59 local on those days. We added a conservative pre-conditioning step that replaces exactly one contiguous 60-minute NA block with zeros only when the rest of the day is present. This was meant to unblock arctools while keeping its nonwear and valid-day calls in charge.
+- Even after that structural hour fill, arctools may be treating the 60-minute zero run as nonwear, and the package’s valid-day rule (in our installed version) appears to reject such days. That would explain why 73557 still comes back with 0 valid days at this stage.
+- By contrast, ID 71918 does not show the same structural pattern and returns FI metrics as expected.
+- Because of this inconsistency, I’m not fully confident that the current defaults reflect the lab’s intended valid-day criteria for this dataset, and I don’t want to silently change arctools parameters without agreement. The README’s next section lays out clear options so we can decide together.
+
+## My thoughts on how we could debug this 
+
+A. Exclude the structural hour from analysis.
+We can leave the 18:00–18:59 minutes as NA and pass an exclusion window to arctools so that this fixed one-hour block is ignored when valid days and FI are computed. This keeps arctools definitions intact and avoids inventing wear. We would document the excluded minutes in the outputs so there is a clear "audit trail".
+
+B. djust the arctools nonwear/valid-day thresholds.
+We can explicitly choose parameters such as nonwear_0s_minimum_window and validday_nonwear_maximum_window so that a single 60-minute run of zeros does not cause the entire day to be invalid. This is a legitimate choice, but it does change the meaning of “valid day,” so we would record the exact parameter values in the summary and in the repo’s README.
+
+C. ix the upstream data generation so the hour isn’t missing.
+We can track down why that 18:00–18:59 hour is absent in the minute files for 73557 (for example, a parsing or timestamp-ordering quirk during the hour-to-minute conversion). If we repair script 01 or the inputs so that the minutes exist as real counts, we can disable any pre-conditioning and let arctools evaluate clean days naturally. This would probably be the cleanest long-term option if we can make it work.
+
+I’m leaning toward A as a transparent short-term unblocker (we can show exactly what we excluded) and C as the long-term fix. I’m happy to switch to B if we would like for the day to be treated as valid even with an internal nonwear block.
