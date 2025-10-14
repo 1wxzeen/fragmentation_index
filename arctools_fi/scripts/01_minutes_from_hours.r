@@ -1,7 +1,6 @@
-#scripts/01_minutes_from_hours.r
-#Stage 01 — From hourly .sensor.csv → minute-level counts files (min_*.csv)
-# - If Axis1/VM already present → aggregate to 1-min by SUM and write min_*.
-# - If raw X/Y/Z present and 'agcounts' is available → compute counts@epoch (default 60s).
+# Stage 01 — From hourly .sensor.csv -> minute-level counts files (min_*.csv)
+# - If Axis1/VM already present -> aggregate to 1-min by SUM and write min_*.
+# - If raw X/Y/Z present and 'agcounts' is available -> compute counts@epoch (default 60s).
 # - Output: one minute-level CSV per input file in --deriveddir.
 
 suppressPackageStartupMessages({
@@ -20,7 +19,7 @@ get_arg <- function(key, default = NULL) {
 usage <- function() {
   cat("
 Usage:
-  Rscript 01_minutes_from_hours.r \\
+  Rscript scripts/01_minutes_from_hours.r \\
     --inputdir  path/to/hourly_csvs \\
     --deriveddir path/to/derived        # where min_*.csv go \\
     [--file_glob \"*.sensor.csv\"]      # glob within inputdir \\
@@ -33,7 +32,6 @@ Notes:
 ")
 }
 
-# ----- Help flag (safe) -----
 if (any(args %in% c("-h","--help","help"))) { usage(); quit(save="no", status=0) }
 
 # ----- Args -----
@@ -56,20 +54,17 @@ if (!length(files)) stop("No files matched in --inputdir with --file_glob")
 normalize_names <- function(nms) tolower(gsub("[^a-z0-9]", "", nms))
 
 pick_ts_col <- function(nms) {
-  # 1) Direct common variants
   direct <- c(
     "HEADER_TIMESTAMP","HEADER_TIME_STAMP","TimeStamp","Timestamp","Time","DateTime",
     "Date","Local Time","Timestamp (UTC)","StartTime","Start Time","Start_Time"
   )
   idx <- which(nms %in% direct)
   if (length(idx)) return(nms[idx[1]])
-  # 2) Normalized canonical names
   nn  <- normalize_names(nms)
   pri <- c("headertimestamp","headertimestampsec","timestamp","time","datetime",
            "date","epoch","timestamputc","timeutc","localtime","datetimelocal","starttime")
   hit <- which(nn %in% pri)
   if (length(hit)) return(nms[hit[1]])
-  # 3) Fallback regex
   cand_idx <- grep("(time|date|epoch|stamp)", nn, perl=TRUE)
   if (length(cand_idx)) return(nms[cand_idx[1]])
   NA_character_
@@ -138,11 +133,9 @@ agcounts_counts <- function(raw_df, epoch_sec) {
     args[[1]] <- as.matrix(raw_df[, c("X","Y","Z")])
   }
 
-  # Epoch parameter name variants
-  for (nm in c("epoch","epoch_sec","epoch_len","epochLength","epochlength")) {
+  for (nm in c("epoch","epoch_sec","epoch_len","epochLength","epochlength"))
     if (nm %in% fml) { args[[nm]] <- epoch_sec; break }
-  }
-  # Frequency (Hz) if accepted
+
   if ("hz" %in% fml) {
     hz <- estimate_hz(raw_df$Time)
     if (is.finite(hz)) args$hz <- hz
@@ -188,7 +181,6 @@ for (f in files) {
   DT <- suppressWarnings(fread(f, showProgress = FALSE, nThread = 2L))
   if (!nrow(DT)) { .message("SKIP empty: %s", base); next }
 
-  # --- Timestamp detection & parsing (robust) ---
   cn <- names(DT)
   tscol <- pick_ts_col(cn)
   if (is.na(tscol)) {
@@ -198,7 +190,6 @@ for (f in files) {
   .message("Using timestamp column: %s", tscol)
   TS <- parse_ts(DT[[tscol]])
 
-  # If parse quality < 70%, try other time-like columns
   good <- mean(!is.na(TS)); if (!is.finite(good)) good <- 0
   if (good < 0.7) {
     nn <- normalize_names(cn)
@@ -217,11 +208,9 @@ for (f in files) {
     stop(sprintf("Failed to parse timestamps in %s", base))
   }
 
-  # Build UTC minute epochs and key for later aggregation
   DT[, Epoch := lubridate::floor_date(TS, unit = "minute")]
   setkey(DT, Epoch)
 
-  # --- Decide mode: already counts vs raw accel ---
   has_axis1 <- "Axis1" %in% names(DT)
   has_vm    <- "VM"    %in% names(DT) || "Vector.Magnitude" %in% names(DT)
   has_raw   <- all(c("X","Y","Z") %in% names(DT)) ||
@@ -231,7 +220,6 @@ for (f in files) {
   out <- NULL
 
   if (has_axis1) {
-    # Aggregate to minute by SUM (counts are additive).
     ax1 <- "Axis1"
     vmn <- if ("VM" %in% names(DT)) "VM" else if ("Vector.Magnitude" %in% names(DT)) "Vector.Magnitude" else NULL
     agg <- DT[, .(
@@ -246,7 +234,6 @@ for (f in files) {
     ycol <- if ("Y" %in% names(DT)) "Y" else if ("AccelerometerY" %in% names(DT)) "AccelerometerY" else "Acceleration.Y"
     zcol <- if ("Z" %in% names(DT)) "Z" else if ("AccelerometerZ" %in% names(DT)) "AccelerometerZ" else "Acceleration.Z"
 
-    # --- Clean & prepare raw stream for agcounts ---
     ax <- as.numeric(DT[[xcol]]); ay <- as.numeric(DT[[ycol]]); az <- as.numeric(DT[[zcol]])
     time_posix <- TS
 
@@ -257,35 +244,30 @@ for (f in files) {
     ax <- ax[ok]; ay <- ay[ok]; az <- az[ok]; time_posix <- time_posix[ok]
     if (length(ax) < 2) { .message("Too few clean samples; SKIP %s", base); next }
 
-    # collapse duplicate timestamps by mean and enforce strict monotonic increase
     raw_sec <- data.table(Time = time_posix, X = ax, Y = ay, Z = az)[
       , .(X = mean(X), Y = mean(Y), Z = mean(Z)), by = .(Time)]
     setorder(raw_sec, Time)
 
-    # drop any non-increasing steps (defensive for agcounts' seq() logic)
     d <- diff(as.numeric(raw_sec$Time))
     keep <- c(TRUE, d > 0)
     if (any(!keep)) .message("Removed %d non-increasing timestamp rows before agcounts", sum(!keep))
     raw_sec <- raw_sec[keep]
     if (nrow(raw_sec) < 2) { .message("Not enough monotonic samples; SKIP %s", base); next }
 
-    # Build a raw_df with names that satisfy different agcounts forks
     raw_df <- data.frame(
-      time     = raw_sec$Time,                 # POSIXct (forks require POSIXct here)
-      time_sec = as.numeric(raw_sec$Time),     # numeric helper (some forks peek)
-      Time     = raw_sec$Time,                 # POSIXct duplicate
+      time     = raw_sec$Time,
+      time_sec = as.numeric(raw_sec$Time),
+      Time     = raw_sec$Time,
       X = raw_sec$X, Y = raw_sec$Y, Z = raw_sec$Z,
       x = raw_sec$X, y = raw_sec$Y, z = raw_sec$Z
     )
 
-    # Call agcounts; if it still errors, skip this hour (don’t kill the whole run)
     res <- try(agcounts_counts(raw_df = raw_df, epoch_sec = epoch_sec), silent = TRUE)
     if (inherits(res, "try-error")) {
       .message("agcounts failed on %s; SKIP hour. Reason: %s", base, as.character(res))
       next
     }
 
-    # Align counts to unique minute epochs
     mins <- sort(unique(DT$Epoch))
     n <- min(length(mins), length(res$Axis1))
     out <- data.table(
@@ -297,12 +279,11 @@ for (f in files) {
     stop(sprintf("Neither Axis1/VM nor raw X,Y/Z present (or agcounts not installed) in %s", base))
   }
 
-  # Write minute file
   out[, Epoch_local := lubridate::with_tz(Epoch, tz = tz_local)]
   setcolorder(out, c("Epoch","Epoch_local","Axis1","VM"))
   ofile <- file.path(deriveddir, sprintf("min_%s", base))
   fwrite(out, ofile)
-  .message("Wrote %s rows → %s", nrow(out), basename(ofile))
+  .message("Wrote %s rows -> %s", nrow(out), basename(ofile))
 }
 
 .message("Done.")

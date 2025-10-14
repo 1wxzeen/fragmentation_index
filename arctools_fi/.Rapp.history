@@ -1,0 +1,242 @@
+~/RLAB_demo/
+library(agcounts)
+library(agcounts)#
+cnt <- get_counts("demo.gt3x", epoch = 60, axis = "vector")#
+head(cnt)#
+q()
+quarto::quarto_path()
+quarto::quarto_version()
+library(RLAB)
+outdir <- "/Users/wazeenhoq/Documents/2.5. kumc brian helsel/RLAB/"
+dir.create(outdir, showWarnings = FALSE)
+render_presentation(outdir, name = "01")
+render_presentation(outdir, name = "02")
+utils::browseURL(#
+  file.path(outdir, "02-AdvR-Names-Values", "index.html")
+library(quarto)
+qmd_path   <- file.path(outdir, "02-AdvR-Names-Values.qmd")
+output_dir <- file.path(outdir, "02-AdvR-Names-Values")
+quarto_render(#
+  input       = qmd_path,       #
+  output_dir  = output_dir
+)
+quarto_render(#
+  input       = qmd_path,       # the .qmd you just listed#
+  output_dir  = output_dir      # place the HTML right next to it#
+  # output_format defaults to revealjs because the YAML in the file says so#
+)
+library(quarto)
+qmd_path   <- file.path(outdir, "02-AdvR-Names-Values.qmd")
+outdir <- "/Users/wazeenhoq/Documents/2.5. kumc brian helsel/RLAB/"
+list.files(file.path(outdir, "02-AdvR-Names-Values"), full.names = TRUE)
+library(quarto)
+qmd_path   <- file.path(outdir, "02-AdvR-Names-Values.qmd")
+output_dir <- file.path(outdir, "02-AdvR-Names-Values")
+quarto_render(#
+  input       = qmd_path,       # the .qmd you just listed#
+  output_dir  = output_dir      # place the HTML right next to it#
+  # output_format defaults to revealjs because the YAML in the file says so#
+)
+library(RLAB)
+outdir <- "/Users/wazeenhoq/Documents/2.5. kumc brian helsel/RLAB/"
+render_presentation(outdir, name = "02")
+library(lobstr)
+install.packages("lobstr")
+library(RLAB)
+outdir <- "/Users/wazeenhoq/Documents/2.5. kumc brian helsel/RLAB/"
+render_presentation(outdir, name = "02")
+utils::browseURL(#
+  file.path(outdir, "02-AdvR-Names-Values", "index.html")
+f
+## 1‑time setup -------------------------------------------------------------#
+install.packages(c("devtools", "foreign"))   # foreign is a hard dependency#
+devtools::install_github("NCICCR-DCCPS/NHANES.RAW80Hz")  # ~10 s#
+#
+## If you do NOT already have a working Python + reticulate:#
+# brew install python#
+# install.packages("reticulate")#
+#
+## 2. download a *small* test batch ----------------------------------------#
+library(NHANES.RAW80Hz)#
+#
+dest <- "~/nhanes_raw"     # change to wherever you want#
+dir.create(dest, showWarnings = FALSE, recursive = TRUE)#
+#
+## Pick a couple of participant IDs (SEQN) known to be valid samples.#
+## Here we just grab the first two IDs in the manifest for 2011‑12:#
+ids <- head(getRawFileManifest("2011-12")$SEQN, 2)#
+#
+downloadAcclRawData80Hz(#
+  data     = "2011-12",#
+  ids      = ids,#
+  dest_dir = dest,#
+  overwrite = TRUE   # re‑download if the zip already exists#
+)
+## 0) dependencies -----------------------------------------------------------#
+install.packages(c("devtools","foreign","reticulate"))#
+#
+## 1) grab the official tar‑ball straight from NCI ---------------------------#
+url <- "https://epi.grants.cancer.gov/physical/NHANES.RAW80Hz_0.0.3.tar.gz"#
+install.packages(url, repos = NULL, type = "source")    # NeedsCompilation: no#
+#
+## 2) verify -----------------------------------------------------------------#
+library(NHANES.RAW80Hz)#
+packageVersion("NHANES.RAW80Hz")      # should print 0.0.3
+reticulate::use_virtualenv("~/.virtualenvs/r-reticulate", required = TRUE)#
+reticulate::py_config()        # now shows Python 3.12 + numpy + pygt3x
+library(agcounts)          # should attach with no errors now#
+library(data.table)#
+#
+# ----- stitch hourly CSVs --------------------------------------------------#
+raw_dir <- "~/nhanes_raw/2011-12/62161"#
+csvs    <- list.files(raw_dir, pattern="\\.sensor\\.csv$", full.names=TRUE)#
+cnt_raw <- rbindlist(lapply(csvs, fread))#
+#
+nm_time <- intersect(names(cnt_raw),#
+                     c("HEADER_TIMESTAMP","Timestamp","Time","TimeStamp"))[1]#
+setnames(cnt_raw, nm_time, "time", skip_absent = TRUE)#
+if (all(c("X","Y","Z") %in% names(cnt_raw)))#
+  setnames(cnt_raw, c("X","Y","Z"), c("Axis1","Axis2","Axis3"))#
+#
+# ----- convert to 60‑s counts ----------------------------------------------#
+counts_dt <- agcounts::calculate_counts(cnt_raw, epoch = 60)#
+#
+# ----- fragmentation index --------------------------------------------------#
+frag_index <- function(v, thr = 10L) {#
+  r <- rle(v >= thr); a <- r$lengths[r$values]#
+  if (!length(a)) return(NA_real_)#
+  length(a) / sum(a)#
+}#
+#
+setDT(counts_dt)[ , date := as.Date(time)]#
+fi_by_day  <- counts_dt[ , .(FI = frag_index(VM)), by = date]#
+fi_overall <- frag_index(counts_dt$VM)#
+#
+print(fi_by_day)#
+cat("Participant‑level FI:", fi_overall, "\n")
+head(names(cnt_raw), 20)
+library(agcounts); library(data.table)#
+#
+# ---------- 1. make sure we're starting from scratch ----------#
+raw_dir <- "~/nhanes_raw/2011-12/62161"#
+csvs    <- list.files(raw_dir, pattern="\\.sensor\\.csv$", full.names = TRUE)#
+cnt_raw <- rbindlist(lapply(csvs, fread))#
+#
+# ---------- 2. standardise names (already correct) ------------#
+# they are "time", "Axis1", "Axis2", "Axis3" — no renaming needed#
+#
+# ---------- 3. coerce to data.frame + numeric axes ------------#
+cnt_df <- as.data.frame(cnt_raw)#
+#
+for (ax in c("Axis1","Axis2","Axis3"))#
+  cnt_df[[ax]] <- as.numeric(cnt_df[[ax]])#
+#
+# ---------- 4. convert to 60‑s counts -------------------------#
+counts_dt <- agcounts::calculate_counts(#
+  data  = cnt_df,#
+  epoch = 60#
+)#
+#
+# ---------- 5. Fragmentation Index ----------------------------#
+frag_index <- function(v, thr = 10L) {#
+  r <- rle(v >= thr); a <- r$lengths[r$values]#
+  if (!length(a)) return(NA_real_)#
+  length(a) / sum(a)#
+}#
+#
+setDT(counts_dt)[ , date := as.Date(time)]#
+fi_by_day  <- counts_dt[ , .(FI = frag_index(VM)), by = date]#
+fi_overall <- frag_index(counts_dt$VM)#
+#
+print(fi_by_day)#
+cat("Participant‑level FI:", fi_overall, "\n")
+head(names(cnt_raw), 40)
+library(data.table); library(agcounts)#
+#
+# --- 1. read & bind --------------------------------------------------------#
+raw_dir <- "~/nhanes_raw/2011-12/62161"#
+csvs    <- list.files(raw_dir, pattern="\\.sensor\\.csv$", full.names = TRUE)#
+cnt_raw <- rbindlist(lapply(csvs, fread))#
+#
+# --- 2. rename columns -----------------------------------------------------#
+setnames(cnt_raw,#
+         old = c("HEADER_TIMESTAMP", "X", "Y", "Z"),#
+         new = c("time",              "Axis1", "Axis2", "Axis3"))#
+#
+# --- 3. convert to 60‑s counts --------------------------------------------#
+counts_dt <- agcounts::calculate_counts(as.data.frame(cnt_raw), epoch = 60)#
+#
+# --- 4. fragmentation index -----------------------------------------------#
+frag_index <- function(v, thr = 10L) {#
+  r <- rle(v >= thr); a <- r$lengths[r$values]#
+  if (!length(a)) return(NA_real_)#
+  length(a) / sum(a)                # reciprocal of mean bout length#
+}#
+#
+setDT(counts_dt)[ , date := as.Date(time)]#
+fi_by_day  <- counts_dt[ , .(FI = frag_index(VM)), by = date]#
+fi_overall <- frag_index(counts_dt$VM)#
+#
+print(fi_by_day)#
+cat("Participant‑level FI:", fi_overall, "\n")
+ls
+cd
+pw
+pwd
+getwd()
+ls()
+cd Documents/
+setwd(dir=Documents)
+setwd(Documents)
+setwd("C:/Users/wazeenhoq/Documents")
+setwd("~/Documents/")
+setwd("/Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index")
+getwd()
+Rscript scripts/01_minutes_from_hours.R \#
+  --indir raw/73557_raw \#
+  --outdir derived \#
+  --tz_local America/Chicago
+Rscript scripts/02_arctools_FI.R \#
+  --deriveddir derived \#
+  --outdir out \#
+  --id 73557 \#
+  --active_cut_axis1 10 \#
+  --active_cut_vm 1500 \#
+  --tz_local America/Chicago \#
+  --min_wear_hours 10 \#
+  --nonwear_minutes 90 \#
+  --nonwear_tolerance 2
+setwd("/Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index/arctools_fi")
+Rscript scripts/01_minutes_from_hours.R \#
+  --indir raw/73557_raw \#
+  --outdir derived \#
+  --tz_local America/Chicago
+rscript <- Sys.which("Rscript"); if (rscript == "") rscript <- file.path(R.home("bin"), "Rscript")#
+system2(rscript, c("scripts/01_minutes_from_hours.R",#
+                   "--indir",   file.path("raw", paste0(id, "_raw")),#
+                   "--outdir",  "derived",#
+                   "--tz_local","America/Chicago"),   # your study timezone (for plots/valid-day)#
+        stdout = "", stderr = "")
+system2(rscript, c("scripts/02_arctools_FI.R",#
+                   "--deriveddir","derived",#
+                   "--outdir","out",#
+                   "--id", id,#
+                   "--active_cut_axis1","10",       # Active if Axis1 ≥ 10 counts/min#
+                   "--active_cut_vm","1500",        # Active if VM ≥ 1500 counts/min#
+                   "--tz_local","America/Chicago",  # local time for plots/days#
+                   "--min_wear_hours","10",         # valid day threshold#
+                   "--nonwear_minutes","60",        # Non-wear rule (strict): flag any stretch of ≥60 consecutive minutes of zero counts as a non-wear; can change to 90 to match Choi et al. #
+                   "--nonwear_tolerance","2"),      # allows for tiny blips inside non-wear runs#
+        stdout = "", stderr = "")
+Rscript scripts/01_minutes_from_hours.R \#
+  --indir raw/73557_raw \#
+  --outdir derived \#
+  --tz_local America/Chicago
+Rscript arctools_fi/scripts/01_minutes_from_hours.R \#
+  --inputdir "path/to/hourly_sensor_csvs" \#
+  --deriveddir "derived/minutes" \#
+  --file_glob "*.sensor.csv" \#
+  --tz_local "America/Chicago" \#
+  --epoch 60
+getwd()
+install.packages(c("data.table","lubridate","agcounts","arctools","PhysicalActivity","ggplot2"))

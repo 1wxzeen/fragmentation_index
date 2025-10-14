@@ -1,3 +1,2 @@
-arctools_fi/raw/**
-arctools_fi/derived/**
-*.DS_Store
+raw/**
+derived/**

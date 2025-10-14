@@ -1,5 +1,5 @@
-#!/usr/bin/env Rscript
 #03 — QC plot + frag-index text using arctools (local time, full days only)
+#DEPRECATED: we will rely on arctools package for FI metrics and valid wear-day
 
 suppressPackageStartupMessages({
   require(data.table)
