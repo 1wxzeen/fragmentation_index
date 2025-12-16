@@ -1,2 +1,0 @@
-ASTP: 0.303607
-midnight_imputed_days=0  minutes_filled=0 | hour_imputed_days=7  minutes_filled=420

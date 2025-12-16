@@ -1,0 +1,81 @@
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-17-30-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-17-30-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 30 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-17-30-00-000-P0000.sensor.csv
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-18-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-18-00-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 60 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-18-00-00-000-P0000.sensor.csv
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-19-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-19-00-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 60 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-19-00-00-000-P0000.sensor.csv
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-20-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-20-00-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 60 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-20-00-00-000-P0000.sensor.csv
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-21-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-21-00-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 60 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-21-00-00-000-P0000.sensor.csv
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-22-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-22-00-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 60 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-22-00-00-000-P0000.sensor.csv
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-23-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-23-00-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 60 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-23-00-00-000-P0000.sensor.csv
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-00-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-00-00-00-000-P0000.sensor.csv
+[01] Dropped 1 rows with non-finite time/x/y/z before agcounts
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] agcounts failed on GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-00-00-00-000-P0000.sensor.csv; SKIP hour. Reason: Error in agcounts_counts(raw_df = raw_df, epoch_sec = epoch_sec) : 
+  agcounts::calculate_counts failed: Error in seq.int(from = unclass(cfrom), to = unclass(cto), by = by) : 
+  wrong sign in 'by' argument
+
+
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-01-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-01-00-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 60 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-01-00-00-000-P0000.sensor.csv
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-02-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-02-00-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 60 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-02-00-00-000-P0000.sensor.csv
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-03-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-03-00-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 60 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-03-00-00-000-P0000.sensor.csv
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-04-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-04-00-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 60 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-04-00-00-000-P0000.sensor.csv
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-05-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-05-00-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 60 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-05-00-00-000-P0000.sensor.csv
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-06-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-06-00-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 60 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-06-00-00-000-P0000.sensor.csv
+[01] Reading: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-07-00-00-000-P0000.sensor.csv
+[01] Using timestamp column: HEADER_TIMESTAMP
+[01] Computing counts with agcounts@60s: GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-07-00-00-000-P0000.sensor.csv
+[01] agcounts::calculate_counts using args: raw, epoch
+[01] Wrote 14 rows -> min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-03-07-00-00-000-P0000.sensor.csv
+[01] Done.

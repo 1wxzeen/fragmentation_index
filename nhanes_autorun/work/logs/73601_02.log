@@ -1,0 +1,16 @@
+[02] Participant=73601  counts=Axis1  tz_local=America/Chicago  file_glob='min_*.sensor.csv'
+[02] Stitching 14 minute files; first 3:
+  - min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-17-30-00-000-P0000.sensor.csv
+  - min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-18-00-00-000-P0000.sensor.csv
+  - min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G40798906.2000-01-02-19-00-00-000-P0000.sensor.csv
+[02] Imputed 00:00–00:59 to 0 for 0 day(s), minutes filled: 0
+[02] Wrote /Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index/nhanes_autorun/work/out/73601/counts_73601.csv
+[02] Wrote /Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index/nhanes_autorun/work/out/73601/per_day_wear_73601.csv
+[02] Wrote /Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index/nhanes_autorun/work/out/73601/qc_daylevel_73601.csv and /Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index/nhanes_autorun/work/out/73601/qc_na_by_hod_73601.csv
+[02] Calling arctools::activity_stats(…) …
+0 valid days identified. Returning data frame with NAs.
+Warning message:
+ 1 failed to parse. 
+[02] Wrote /Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index/nhanes_autorun/work/out/73601/fi_summary_73601.csv
+[02] Wrote /Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index/nhanes_autorun/work/out/73601/frag_index_73601.txt
+[02] Done.

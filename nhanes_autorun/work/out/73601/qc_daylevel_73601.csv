@@ -1,0 +1,3 @@
+date_local,n_present,n_na,longest_na_run,n_zero,longest_zero_run,midnight_na,midnight_zero
+2000-01-02,390,0,0,64,6,FALSE,FALSE
+2000-01-03,374,60,60,309,45,FALSE,TRUE

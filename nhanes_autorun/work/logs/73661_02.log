@@ -1,0 +1,24 @@
+[02] Participant=73661  counts=Axis1  tz_local=America/Chicago  file_glob='min_*.sensor.csv'
+[02] Stitching 185 minute files; first 3:
+  - min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G47568027.2000-01-02-12-30-00-000-P0000.sensor.csv
+  - min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G47568027.2000-01-02-13-00-00-000-P0000.sensor.csv
+  - min_GT3XPLUS-AccelerationCalibrated-2x5x0.NEO1G47568027.2000-01-02-14-00-00-000-P0000.sensor.csv
+[02] Imputed 00:00–00:59 to 0 for 0 day(s), minutes filled: 0
+[02] Hour-fill 10959: filled 18:00–18:59 (60 min) to 0
+[02] Hour-fill 10960: filled 18:00–18:59 (60 min) to 0
+[02] Hour-fill 10961: filled 18:00–18:59 (60 min) to 0
+[02] Hour-fill 10962: filled 18:00–18:59 (60 min) to 0
+[02] Hour-fill 10963: filled 18:00–18:59 (60 min) to 0
+[02] Hour-fill 10964: filled 18:00–18:59 (60 min) to 0
+[02] Hour-fill 10965: filled 18:00–18:59 (60 min) to 0
+[02] Wrote /Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index/nhanes_autorun/work/out/73661/counts_73661.csv
+[02] Wrote /Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index/nhanes_autorun/work/out/73661/per_day_wear_73661.csv
+[02] Wrote /Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index/nhanes_autorun/work/out/73661/qc_daylevel_73661.csv and /Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index/nhanes_autorun/work/out/73661/qc_na_by_hod_73661.csv
+[02] Calling arctools::activity_stats(…) …
+Warning messages:
+1:  8 failed to parse. 
+2: In midnight_to_midnight(acc, acc_ts) :
+  Removed 7 timestamp duplicate observations.
+[02] Wrote /Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index/nhanes_autorun/work/out/73661/fi_summary_73661.csv
+[02] Wrote /Users/wazeenhoq/Documents/GitHub/projects/fragmentation_index/nhanes_autorun/work/out/73661/frag_index_73661.txt
+[02] Done.
